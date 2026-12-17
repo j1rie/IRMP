@@ -874,6 +874,7 @@ irmp_protocol_names[IRMP_N_PROTOCOLS + 1] PROGMEM =
 #  include "stm32f4xx_usart.h"
 #elif defined(ARM_STM32F10X) || defined(ARM_STM32F30X)
 #  define  STM32_UART_COM     USART3                                    // UART3 on PB10
+#elif defined(ARM_RP2xxx)
 #elif defined(ARDUINO)                                                  // Arduino Serial implementation
 #  if defined(USB_SERIAL)
 #    include "usb_serial.h"
@@ -1051,6 +1052,7 @@ irmp_uart_init (void)
     // UART enable
     USART_Cmd(STM32_UART_COM, ENABLE);
 
+#elif defined(ARM_RP2xxx)
 #elif defined(ARDUINO)
     // we use the Arduino Serial Implementation
     // you have to call Serial.begin(SER_BAUD); in Arduino setup() function
@@ -1116,6 +1118,7 @@ irmp_uart_putc (unsigned char ch)
         USART_SendData(STM32_UART_COM, '\r');
     }
 
+#elif defined(ARM_RP2xxx)
 #elif defined(ARDUINO)
     // we use the Arduino Serial Implementation
     usb_serial_putchar(ch);
