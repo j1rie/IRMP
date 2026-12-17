@@ -104,11 +104,19 @@
 #if IRMP_SUPPORT_NIKON_PROTOCOL == 1
 #  define IRMP_TIMEOUT_NIKON_TIME               29500.0e-6                  // 2nd timeout after 29.5 ms darkness (only for NIKON!)
 #  define IRMP_TIMEOUT_NIKON_TIME_MS            29500L                      // 2nd timeout after 29.5 ms darkness
+#ifndef __linux__
 typedef uint_fast16_t    PAUSE_LEN;
+#else
+typedef unsigned int     PAUSE_LEN;
+#endif
 #  define IRMP_TIMEOUT_NIKON_LEN                (PAUSE_LEN)(F_INTERRUPTS * IRMP_TIMEOUT_NIKON_TIME + 0.5)
 #else
 #  if (F_INTERRUPTS * IRMP_TIMEOUT_TIME_MS) / 1000000 >= 254
+#ifndef __linux__
 typedef uint_fast16_t    PAUSE_LEN;
+#else
+typedef unsigned int     PAUSE_LEN;
+#endif
 #  else
 typedef uint_fast8_t     PAUSE_LEN;
 #  endif
@@ -119,8 +127,12 @@ typedef uint_fast8_t     PAUSE_LEN;
 #define IRMP_KEY_RELEASE_TIME                   25.0e-3                  // key release timeout detection after 25.0 ms darkness
 #define IRMP_KEY_RELEASE_LEN                    (uint16_t)(F_INTERRUPTS * IRMP_KEY_RELEASE_TIME + 0.5)
 
-#  if F_INTERRUPTS > 25000
+#  if F_INTERRUPTS > 20000
+#ifndef __linux__
 typedef uint_fast16_t    LEN_T;
+#else
+typedef unsigned int    LEN_T;
+#endif
 #  else
 typedef uint_fast8_t     LEN_T;
 #  endif
