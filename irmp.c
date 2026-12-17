@@ -4383,8 +4383,8 @@ irmp_ISR (void)
 #endif
 #if IRMP_SUPPORT_MERLIN_PROTOCOL == 1
                     if (irmp_param.protocol == IRMP_MERLIN_PROTOCOL &&                          // Merlin has a variable number of bits:
-                        irmp_pause_time > MERLIN_START_BIT_PAUSE_LEN_MAX &&                     // minimum is 8
-                        irmp_bit >= 8 - 1)                                                      // pause too long?
+                        irmp_pause_time > MERLIN_START_BIT_PAUSE_LEN_MAX &&                     // pause too long?
+                        irmp_bit >= 8 - 1)                                                      // minimum is 8
                     {                                                                           // yes, break and close this frame
                         irmp_param.complete_len = irmp_bit;                                     // set new complete length
                         got_light = TRUE;                                                       // this is a lie, but helps (generates stop bit)
