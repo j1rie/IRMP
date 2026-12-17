@@ -780,6 +780,8 @@ static const char proto_rf_medion[]     PROGMEM = "RF_MEDION";
 static const char proto_melinera[]      PROGMEM = "MELINERA";
 static const char proto_rc6a20[]        PROGMEM = "RC6A20";
 static const char proto_rc6a28[]        PROGMEM = "RC6A28";
+static const char proto_sircs15[]       PROGMEM = "SIRCS15";
+static const char proto_sircs20[]       PROGMEM = "SIRCS20";
 
 const char * const
 irmp_protocol_names[IRMP_N_PROTOCOLS + 1] PROGMEM =
@@ -847,7 +849,9 @@ irmp_protocol_names[IRMP_N_PROTOCOLS + 1] PROGMEM =
     proto_rf_medion,
     proto_melinera,
     proto_rc6a20,
-    proto_rc6a28
+    proto_rc6a28,
+    proto_sircs15,
+    proto_sircs20,
 };
 
 #endif
@@ -1291,7 +1295,7 @@ static const PROGMEM IRMP_PARAMETER sircs_param =
     SIRCS_ADDRESS_OFFSET + SIRCS_ADDRESS_LEN,                           // address_end:     end of address
     SIRCS_COMMAND_OFFSET,                                               // command_offset:  command offset
     SIRCS_COMMAND_OFFSET + SIRCS_COMMAND_LEN,                           // command_end:     end of command
-    SIRCS_COMPLETE_DATA_LEN,                                            // complete_len:    complete length of frame
+    SIRCS_COMPLETE_DATA_LEN_20,                                         // complete_len:    complete length of frame
     SIRCS_STOP_BIT,                                                     // stop_bit:        flag: frame has stop bit
     SIRCS_LSB,                                                          // lsb_first:       flag: LSB first
     SIRCS_FLAGS                                                         // flags:           some flags
@@ -2646,22 +2650,6 @@ irmp_get_data (IRMP_DATA * irmp_data_p)
                 rtc = TRUE;
                 break;
 #endif
-#endif
-
-#if IRMP_SUPPORT_SIRCS_PROTOCOL == 1
-            case IRMP_SIRCS_PROTOCOL:
-                // Concatenate high byte of command and low byte of address
-                irmp_address <<= 7;
-                irmp_address = irmp_address | irmp_command >> 8;
-                // Command is 7 bytes, so add the 8.th bit of command to address
-                irmp_address <<= 1;
-                if ((irmp_command & 0x80))
-                {
-                    irmp_address++;
-                }
-                irmp_command &= 0x7F;
-                rtc = TRUE;
-                break;
 #endif
 
 #if IRMP_SUPPORT_NEC_PROTOCOL == 1
@@ -4377,12 +4365,17 @@ irmp_ISR (void)
 
 #if IRMP_SUPPORT_SIRCS_PROTOCOL == 1
                     if (irmp_param.protocol == IRMP_SIRCS_PROTOCOL &&                           // Sony has a variable number of bits:
-                        irmp_pause_time > SIRCS_PAUSE_LEN_MAX &&                                // minimum is 12
-                        irmp_bit >= 12 - 1)                                                     // pause too long?
+                        irmp_pause_time > SIRCS_PAUSE_LEN_MAX &&                                // pause too long?
+                        irmp_bit >= SIRCS_COMPLETE_DATA_LEN_12 - 1)                             // minimum is 12
                     {                                                                           // yes, break and close this frame
                         irmp_param.complete_len = irmp_bit + 1;                                 // set new complete length
                         got_light = TRUE;                                                       // this is a lie, but helps (generates stop bit)
-                        irmp_tmp_address |= (irmp_bit - SIRCS_MINIMUM_DATA_LEN + 1) << 8;       // new: store number of additional bits in upper byte of address!
+                        if (irmp_param.complete_len == SIRCS_COMPLETE_DATA_LEN_12)
+                            irmp_param.protocol = IRMP_SIRCS_PROTOCOL;
+                        else if (irmp_param.complete_len == SIRCS_COMPLETE_DATA_LEN_15)
+                            irmp_param.protocol = IRMP_SIRCS15_PROTOCOL;
+                        else if (irmp_param.complete_len == SIRCS_COMPLETE_DATA_LEN_20)
+                            irmp_param.protocol = IRMP_SIRCS20_PROTOCOL;
                         irmp_param.command_end = irmp_param.command_offset + irmp_bit + 1;      // correct command length
                         irmp_pause_time = SIRCS_PAUSE_LEN_MAX - 1;                              // correct pause length
                     }
