@@ -2472,6 +2472,7 @@ static volatile uint_fast16_t                   irmp_command;
 static volatile uint_fast16_t                   irmp_id;                // only used for SAMSUNG protocol
 static volatile uint_fast8_t                    irmp_flags;
 // static volatile uint_fast8_t                 irmp_busy_flag;
+
 #if IRMP_AUTODETECT_REPEATRATE
 volatile uint_fast16_t                          delta_detection = 0;    // interval between two detections in ticks
 volatile uint32_t                               delta = 0;    // interval between two detections in ticks
@@ -2622,6 +2623,7 @@ irmp_get_data (IRMP_DATA * irmp_data_p)
     uint_fast8_t   rtc = FALSE;
 #if IRMP_SUPPORT_MERLIN_PROTOCOL == 1
     uint_fast8_t   cmd_len = 0;
+    (void)cmd_len;
 #endif
 
     if (irmp_ir_detected)
@@ -3274,11 +3276,19 @@ irmp_ISR (void)
     static uint_fast8_t     wait_for_space;                                         // flag: wait for data bit space
     static uint_fast8_t     wait_for_start_space;                                   // flag: wait for start bit space
 #if __SIZEOF_INT__ == 4
+#ifndef __linux__
     static uint_fast16_t irmp_pulse_time;                                            // count bit time for pulse
+#else
+    static unsigned int     irmp_pulse_time;                                        // count bit time for pulse
+#endif
 #else
     static uint_fast8_t     irmp_pulse_time;                                        // count bit time for pulse
 #endif
+#ifndef __linux__
     static PAUSE_LEN        irmp_pause_time;                                        // count bit time for pause
+#else
+    static unsigned int     irmp_pause_time;                                        // count bit time for pause
+#endif
     static uint_fast16_t    last_irmp_address = 0xFFFF;                             // save last irmp address to recognize key repetition
 #if IRMP_ENABLE_RELEASE_DETECTION == 1
     static uint_fast8_t     key_released = TRUE;
