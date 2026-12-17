@@ -2642,7 +2642,7 @@ irmp_get_data (IRMP_DATA * irmp_data_p)
                 if ((irmp_command >> 8) == (~irmp_command & 0x00FF))
                 {
                     irmp_command &= 0xff;
-//                    irmp_command |= irmp_id << 8; // for samsung32 irmp_id looks to be the same as irmp_command
+                    irmp_command |= irmp_id << 8; // for samsung32 irmp_id looks to be the same as irmp_command, but not for Samsung
                     rtc = TRUE;
                 }
                 break;
@@ -2681,7 +2681,6 @@ irmp_get_data (IRMP_DATA * irmp_data_p)
                 rtc = TRUE;
                 break;
 #endif
-
 
 #if IRMP_SUPPORT_VINCENT_PROTOCOL == 1
             case IRMP_VINCENT_PROTOCOL:
