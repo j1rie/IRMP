@@ -1165,7 +1165,7 @@ irmp_uart_putc (unsigned char ch)
  */
 
 #define STARTCYCLES                       2                                 // min count of zeros before start of logging
-#define ENDBITS                        1000                                 // number of sequenced highbits to detect end
+#define ENDBITS  12 * (F_INTERRUPTS / 1000)                                 // number of sequenced highbits to detect end, 12 ms, can't handle Fan (6.6 ms repetition) or Nikon (27.1 ms pause)
 #define DATALEN                         700                                 // log buffer size
 
 static void
@@ -2483,7 +2483,7 @@ static volatile uint_fast8_t                    irmp_flags;
 #if IRMP_AUTODETECT_REPEATRATE
 volatile uint_fast16_t                          delta_detection = 0;    // interval between two detections in ticks
 volatile uint32_t                               delta = 0;    // interval between two detections in ticks
-volatile uint32_t                               min_delta = F_INTERRUPTS * 170 / 1000;  // detected repeat rate, preset to greatest known repeat rate
+volatile uint32_t                               min_delta = F_INTERRUPTS * 150 / 1000;  // detected repeat rate, preset to greatest known repeat rate
 volatile uint32_t                               max_delta = 0;
 static volatile uint_fast8_t                    previous_irmp_protocol = IRMP_UNKNOWN_PROTOCOL;
 volatile uint_fast8_t                           same_key = 0;
